@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <u>Name</u><i>Abrham Atelay ID 01916/17</i>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethiopian Calendar & Date Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --eth-green: #078930;
+      --eth-yellow: #fcdd09;
+      --eth-red: #da121a;
+      --primary: #078930;
+      --primary-hover: #056b25;
+      --today-bg: #ecfdf5;
+      --today-border: #078930;
+      --holiday-bg: #fef2f2;
+      --holiday-text: #b91c1c;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Ethiopian Flag Accent Ribbon */
+    .flag-ribbon {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--eth-green) 33.33%, var(--eth-yellow) 33.33%, var(--eth-yellow) 66.66%, var(--eth-red) 66.66%);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .today-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .today-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Main Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Calendar Header Controls */
+    .cal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .month-title h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .month-title .sub-info {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .evangelist-pill {
+      display: inline-block;
+      background: #fef9c3;
+      color: #854d0e;
+      font-weight: 600;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, button, input {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .control-select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-main);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    /* Weekdays Header */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .weekday {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .weekday span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Days Grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .day-cell {
+      min-height: 92px;
+      padding: 10px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      position: relative;
+    }
+
+    .day-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .day-cell:hover:not(.empty) {
+      background: #f1f5f9;
+    }
+
+    .day-cell.empty {
+      background: #fafafa;
+      cursor: default;
+    }
+
+    .day-cell.today {
+      background: var(--today-bg);
+      box-shadow: inset 0 0 0 2px var(--today-border);
+    }
+
+    .day-cell.selected {
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 2px #2563eb;
+    }
+
+    .day-cell.holiday {
+      background: var(--holiday-bg);
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .eth-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .day-cell.holiday .eth-num {
+      color: var(--holiday-text);
+    }
+
+    .geez-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(7, 137, 48, 0.08);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .holiday-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--holiday-text);
+      line-height: 1.2;
+      margin: 4px 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .greg-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      align-self: flex-end;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar-section {
+      padding: 20px;
+    }
+
+    .sidebar-section h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .selected-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .selected-box .big-eth {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .selected-box .sub-greg {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .selected-box .holiday-note {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: var(--holiday-text);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    /* Converter Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 6px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 1fr;
+      gap: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .converter-result {
+      margin-top: 12px;
+      padding: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #065f46;
+      text-align: center;
+    }
+
+    /* Holiday List */
+    .holiday-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .holiday-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .holiday-item:hover {
+      background: #f1f5f9;
+    }
+
+    .holiday-item strong {
+      color: var(--text-main);
+      display: block;
+    }
+
+    .holiday-item span {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .holiday-date-badge {
+      background: var(--holiday-bg);
+      color: var(--holiday-text);
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .day-cell {
+        min-height: 74px;
+        padding: 6px;
+      }
+      .eth-num {
+        font-size: 1rem;
+      }
+      .geez-num {
+        font-size: 0.7rem;
+        padding: 0 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flag-ribbon"></div>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>የኢትዮጵያ ዘመን አቆጣጠር <span>| Ethiopian Calendar</span></h1>
+        <p>13-Month Ge'ez & Gregorian Dual Calendar with Holiday Computus</p>
+      </div>
+      <div class="today-banner" id="todayBanner">
+        <span class="today-badge">Today</span>
+        <span id="todayText">Loading...</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Main Calendar Card -->
+      <div class="card">
+        <div class="cal-header">
+          <div class="month-title">
+            <h2 id="calMonthTitle">መስከረም (Meskerem) 2018</h2>
+            <div class="sub-info">
+              <span id="gregRangeText">September – October 2025</span>
+              <span class="evangelist-pill" id="evangelistBadge">ዘመነ ሉቃስ (Luke)</span>
+            </div>
+          </div>
+
+          <div class="cal-controls">
+            <button class="btn" id="prevMonthBtn" title="Previous Month">&larr;</button>
+            <select class="control-select" id="monthSelect"></select>
+            <select class="control-select" id="yearSelect"></select>
+            <button class="btn" id="nextMonthBtn" title="Next Month">&rarr;</button>
+            <button class="btn btn-primary" id="todayBtn">Today</button>
+          </div>
+        </div>
+
+        <div class="weekdays">
+          <div class="weekday">እሑድ<span>Sun</span></div>
+          <div class="weekday">ሰኞ<span>Mon</span></div>
+          <div class="weekday">ማክሰኞ<span>Tue</span></div>
+          <div class="weekday">ረቡዕ<span>Wed</span></div>
+          <div class="weekday">ሐሙስ<span>Thu</span></div>
+          <div class="weekday">ዓርብ<span>Fri</span></div>
+          <div class="weekday">ቅዳሜ<span>Sat</span></div>
+        </div>
+
+        <div class="days-grid" id="daysGrid"></div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Selected Day Details -->
+        <div class="card sidebar-section">
+          <h3>Selected Date</h3>
+          <div class="selected-box" id="selectedDetails">
+            <div class="big-eth" id="selEthDate">—</div>
+            <div class="sub-greg" id="selGregDate">—</div>
+            <div class="holiday-note" id="selHolidayNote" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- Bidirectional Converter -->
+        <div class="card sidebar-section">
+          <h3>Date Converter</h3>
+          <div class="tabs">
+            <button class="tab-btn active" id="tabGregToEth">Gregorian &rarr; Eth</button>
+            <button class="tab-btn" id="tabEthToGreg">Eth &rarr; Gregorian</button>
+          </div>
+
+          <!-- Greg to Eth Form -->
+          <div id="formGregToEth">
+            <div class="form-group">
+              <label for="gregInput">Gregorian Date</label>
+              <input type="date" id="gregInput" class="input-field" />
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" id="convertGregBtn">Convert & Jump</button>
+          </div>
+
+          <!-- Eth to Greg Form -->
+          <div id="formEthToGreg" style="display: none;">
+            <div class="form-group">
+              <label>Ethiopian Date (Month / Day / Year)</label>
+              <div class="form-row">
+                <select id="convEthMonth" class="input-field"></select>
+                <select id="convEthDay" class="input-field"></select>
+                <input type="number" id="convEthYear" class="input-field" min="1900" max="2200" />
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" id="convertEthBtn">Convert & Jump</button>
+          </div>
+
+          <div class="converter-result" id="converterResult">Select a date to convert</div>
+        </div>
+
+        <!-- Holidays for Current Year -->
+        <div class="card sidebar-section">
+          <h3>Holidays (<span id="holidayYearLabel">2018</span> E.C.)</h3>
+          <ul class="holiday-list" id="holidayList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. ETHIOPIC CALENDAR CONSTANTS & MATH
+    // ==========================================
+    const ETH_EPOCH = 1724220.5; // Julian Day Number for Meskerem 1, 1 E.C.
+
+    const ETH_MONTHS = [
+      { num: 1, am: "መስከረም", en: "Meskerem" },
+      { num: 2, am: "ጥቅምት", en: "Tikimt" },
+      { num: 3, am: "ኅዳር", en: "Hidar" },
+      { num: 4, am: "ታኅሣሥ", en: "Tahsas" },
+      { num: 5, am: "ጥር", en: "Tir" },
+      { num: 6, am: "የካቲት", en: "Yekatit" },
+      { num: 7, am: "መጋቢት", en: "Megabit" },
+      { num: 8, am: "ሚያዝያ", en: "Miyazya" },
+      { num: 9, am: "ግንቦት", en: "Ginbot" },
+      { num: 10, am: "ሰኔ", en: "Sene" },
+      { num: 11, am: "ሐምሌ", en: "Hamle" },
+      { num: 12, am: "ነሐሴ", en: "Nehase" },
+      { num: 13, am: "ጳጉሜን", en: "Pagume" }
+    ];
+
+    const GREG_MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const WEEKDAYS_AM = ["እሑድ", "ሰኞ", "ማክሰኞ", "ረቡዕ", "ሐሙስ", "ዓርብ", "ቅዳሜ"];
+    const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    const EVANGELISTS = [
+      { am: "ዘመነ ዮሐንስ", en: "John" },     // year % 4 === 0
+      { am: "ዘመነ ማቴዎስ", en: "Matthew" },  // year % 4 === 1
+      { am: "ዘመነ ማርቆስ", en: "Mark" },     // year % 4 === 2
+      { am: "ዘመነ ሉቃስ", en: "Luke" }       // year % 4 === 3 (Leap year)
+    ];
+
+    const GEEZ_NUMERALS = [
+      "", "፩", "፪", "፫", "፬", "፭", "፮", "፯", "፰", "፱", "፲",
+      "፲፩", "፲፪", "፲፫", "፲፬", "፲፭", "፲፮", "፲፯", "፲፰", "፲፱", "፳",
+      "፳፩", "፳፪", "፳፫", "፳፬", "፳፭", "፳፮", "፳፯", "፳፰", "፳፱", "፴"
+    ];
+
+    function isEthLeapYear(ethYear) {
+      return ethYear % 4 === 3;
+    }
+
+    function getEthMonthDays(ethYear, ethMonth) {
+      if (ethMonth < 13) return 30;
+      return isEthLeapYear(ethYear) ? 6 : 5;
+    }
+
+    // Convert Gregorian (Y, M, D) -> Julian Day Number
+    function gregorianToJDN(year, month, day) {
+      const a = Math.floor((14 - month) / 12);
+      const y = year + 4800 - a;
+      const m = month + 12 * a - 3;
+      return day + Math.floor((153 * m + 2) / 5) + 365 * y +
+             Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    }
+
+    // Convert Julian Day Number -> Gregorian { year, month, day }
+    function jdnToGregorian(jdn) {
+      const a = jdn + 32044;
+      const b = Math.floor((4 * a + 3) / 146097);
+      const c = a - Math.floor((146097 * b) / 4);
+      const d = Math.floor((4 * c + 3) / 1461);
+      const e = c - Math.floor((1461 * d) / 4);
+      const m = Math.floor((5 * e + 2) / 153);
+      const day = e - Math.floor((153 * m + 2) / 5) + 1;
+      const month = m + 3 - 12 * Math.floor(m / 10);
+      const year = 100 * b + d - 4800 + Math.floor(m / 10);
+      return { year, month, day };
+    }
+
+    // Convert Ethiopian (Y, M, D) -> Julian Day Number
+    function ethiopianToJDN(year, month, day) {
+      return (ETH_EPOCH + 0.5) + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + (day - 1);
+    }
+
+    // Convert Julian Day Number -> Ethiopian { year, month, day }
+    function jdnToEthiopian(jdn) {
+      const r = (jdn - (ETH_EPOCH + 0.5)) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - (ETH_EPOCH + 0.5)) / 1461) +
+                   Math.floor(r / 365) - Math.floor(r / 1460) + 1;
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day };
+    }
+
+    function gregorianToEthiopian(gYear, gMonth, gDay) {
+      return jdnToEthiopian(gregorianToJDN(gYear, gMonth, gDay));
+    }
+
+    function ethiopianToGregorian(eYear, eMonth, eDay) {
+      return jdnToGregorian(ethiopianToJDN(eYear, eMonth, eDay));
+    }
+
+    // Day of week: 0 = Sunday, 6 = Saturday
+    function getWeekdayFromJDN(jdn) {
+      return (jdn + 1) % 7;
+    }
+
+    // ==========================================
+    // 2. HOLIDAYS & ORTHODOX COMPUTUS (EASTER)
+    // ==========================================
+    function getHolidaysForEthYear(ethYear) {
+      const holidays = [
+        { month: 1, day: 1, name: "እንቁጣጣሽ (Enkutatash / New Year)" },
+        { month: 1, day: 17, name: "መስቀል (Meskel / Finding of True Cross)" },
+        { month: 4, day: isEthLeapYear(ethYear - 1) ? 28 : 29, name: "ገና (Genna / Ethiopian Christmas)" },
+        { month: 5, day: 11, name: "ጥምቀት (Timkat / Epiphany)" },
+        { month: 6, day: 23, name: "የዓድዋ ድል (Adwa Victory Day)" },
+        { month: 8, day: 23, name: "የላብ አደሮች ቀን (International Labour Day)" },
+        { month: 8, day: 27, name: "የአርበኞች ቀን (Patriots' Victory Day)" },
+        { month: 9, day: 20, name: "ግንቦት ፳ (Downfall of the Derg)" }
+      ];
+
+      // Movable Orthodox Easter (Fasika) via Julian Computus
+      const gregYear = ethYear + 8; // Ethiopian Easter falls in Gregorian year = ethYear + 8
+      const a = gregYear % 4;
+      const b = gregYear % 7;
+      const c = gregYear % 19;
+      const d = (19 * c + 15) % 30;
+      const e = (2 * a + 4 * b - d + 34) % 7;
+      const julianMonth = Math.floor((d + e + 114) / 31);
+      const julianDay = ((d + e + 114) % 31) + 1;
+
+      // Convert Julian Easter date to JDN
+      const jdnEaster = Math.floor(365.25 * (gregYear + 4716)) +
+                        Math.floor(30.6001 * (julianMonth + 1)) + julianDay - 1524;
+
+      const ethEaster = jdnToEthiopian(jdnEaster);
+      const ethGoodFriday = jdnToEthiopian(jdnEaster - 2);
+
+      holidays.push({ month: ethGoodFriday.month, day: ethGoodFriday.day, name: "ስቅለት (Siklet / Good Friday)" });
+      holidays.push({ month: ethEaster.month, day: ethEaster.day, name: "ፋሲካ (Fasika / Easter)" });
+
+      // Sort chronologically
+      holidays.sort((a, b) => (a.month - b.month) || (a.day - b.day));
+      return holidays;
+    }
+
+    // ==========================================
+    // 3. STATE & UI INITIALIZATION
+    // ==========================================
+    const now = new Date();
+    const todayGreg = {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate()
+    };
+    const todayEth = gregorianToEthiopian(todayGreg.year, todayGreg.month, todayGreg.day);
+
+    let viewYear = todayEth.year;
+    let viewMonth = todayEth.month;
+    let selectedEth = { ...todayEth };
+
+    // DOM Elements
+    const monthSelect = document.getElementById("monthSelect");
+    const yearSelect = document.getElementById("yearSelect");
+    const convEthMonth = document.getElementById("convEthMonth");
+    const convEthDay = document.getElementById("convEthDay");
+    const convEthYear = document.getElementById("convEthYear");
+    const gregInput = document.getElementById("gregInput");
+
+    function initSelectors() {
+      // Populate Month Selects
+      ETH_MONTHS.forEach(m => {
+        const opt1 = new Option(`${m.am} (${m.en})`, m.num);
+        const opt2 = new Option(`${m.am} (${m.en})`, m.num);
+        monthSelect.add(opt1);
+        convEthMonth.add(opt2);
+      });
+
+      // Populate Year Select (1900 - 2100 E.C.)
+      for (let y = 1900; y <= 2100; y++) {
+        yearSelect.add(new Option(`${y} ዓ.ም`, y));
+      }
+
+      // Populate Converter Day Select
+      updateConverterDays();
+
+      // Set initial values
+      convEthMonth.value = todayEth.month;
+      convEthDay.value = todayEth.day;
+      convEthYear.value = todayEth.year;
+
+      const pad = n => String(n).padStart(2, "0");
+      gregInput.value = `${todayGreg.year}-${pad(todayGreg.month)}-${pad(todayGreg.day)}`;
+
+      // Update Top Today Banner
+      const jdnToday = gregorianToJDN(todayGreg.year, todayGreg.month, todayGreg.day);
+      const wd = getWeekdayFromJDN(jdnToday);
+      const mObj = ETH_MONTHS[todayEth.month - 1];
+      document.getElementById("todayText").textContent =
+        `${WEEKDAYS_AM[wd]}፣ ${mObj.am} ${todayEth.day} ቀን ${todayEth.year} ዓ.ም (${GREG_MONTHS[todayGreg.month - 1]} ${todayGreg.day}, ${todayGreg.year})`;
+    }
+
+    function updateConverterDays() {
+      const m = parseInt(convEthMonth.value || 1, 10);
+      const y = parseInt(convEthYear.value || todayEth.year, 10);
+      const maxDays = getEthMonthDays(y, m);
+      const prevVal = parseInt(convEthDay.value || 1, 10);
+
+      convEthDay.innerHTML = "";
+      for (let d = 1; d <= maxDays; d++) {
+        convEthDay.add(new Option(`${d} (${GEEZ_NUMERALS[d]})`, d));
+      }
+      convEthDay.value = prevVal <= maxDays ? prevVal : 1;
+    }
+
+    // ==========================================
+    // 4. RENDER CALENDAR & SIDEBAR
+    // ==========================================
+    function renderCalendar() {
+      monthSelect.value = viewMonth;
+      yearSelect.value = viewYear;
+
+      const monthObj = ETH_MONTHS[viewMonth - 1];
+      const totalDays = getEthMonthDays(viewYear, viewMonth);
+      const firstJDN = ethiopianToJDN(viewYear, viewMonth, 1);
+      const lastJDN = ethiopianToJDN(viewYear, viewMonth, totalDays);
+      const startWeekday = getWeekdayFromJDN(firstJDN);
+
+      const firstGreg = jdnToGregorian(firstJDN);
+      const lastGreg = jdnToGregorian(lastJDN);
+
+      // Header Info
+      document.getElementById("calMonthTitle").textContent =
+        `${monthObj.am} (${monthObj.en}) ${viewYear}`;
+
+      const gregRange = firstGreg.year === lastGreg.year
+        ? `${GREG_MONTHS[firstGreg.month - 1]} – ${GREG_MONTHS[lastGreg.month - 1]} ${firstGreg.year}`
+        : `${GREG_MONTHS[firstGreg.month - 1]} ${firstGreg.year} – ${GREG_MONTHS[lastGreg.month - 1]} ${lastGreg.year}`;
+      document.getElementById("gregRangeText").textContent = gregRange;
+
+      const ev = EVANGELISTS[viewYear % 4];
+      document.getElementById("evangelistBadge").textContent = `${ev.am} (${ev.en})`;
+
+      // Holidays for year
+      const yearHolidays = getHolidaysForEthYear(viewYear);
+      const monthHolidays = yearHolidays.filter(h => h.month === viewMonth);
+
+      // Build Grid
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      // Leading empty cells
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        grid.appendChild(empty);
+      }
+
+      // Day cells
+      for (let d = 1; d <= totalDays; d++) {
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        const isToday = (viewYear === todayEth.year && viewMonth === todayEth.month && d === todayEth.day);
+        const isSelected = (viewYear === selectedEth.year && viewMonth === selectedEth.month && d === selectedEth.day);
+        const holiday = monthHolidays.find(h => h.day === d);
+
+        if (isToday) cell.classList.add("today");
+        if (isSelected) cell.classList.add("selected");
+        if (holiday) cell.classList.add("holiday");
+
+        const gDate = ethiopianToGregorian(viewYear, viewMonth, d);
+        const gregLabel = `${GREG_MONTHS[gDate.month - 1].slice(0, 3)} ${gDate.day}`;
+
+        cell.innerHTML = `
+          <div class="day-top">
+            <span class="eth-num">${d}</span>
+            <span class="geez-num">${GEEZ_NUMERALS[d]}</span>
+          </div>
+          ${holiday ? `<div class="holiday-tag">${holiday.name}</div>` : ""}
+          <div class="greg-date">${gregLabel}</div>
+        `;
+
+        cell.addEventListener("click", () => {
+          selectedEth = { year: viewYear, month: viewMonth, day: d };
+          renderCalendar();
+          renderSelectedDetails();
+        });
+
+        grid.appendChild(cell);
+      }
+
+      // Trailing empty cells to complete row
+      const totalCells = startWeekday + totalDays;
+      const remainder = totalCells % 7;
+      if (remainder !== 0) {
+        for (let i = 0; i < 7 - remainder; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day-cell empty";
+          grid.appendChild(empty);
+        }
+      }
+
+      renderHolidaySidebar(yearHolidays);
+    }
+
+    function renderSelectedDetails() {
+      const mObj = ETH_MONTHS[selectedEth.month - 1];
+      const jdn = ethiopianToJDN(selectedEth.year, selectedEth.month, selectedEth.day);
+      const wd = getWeekdayFromJDN(jdn);
+      const gDate = jdnToGregorian(jdn);
+
+      document.getElementById("selEthDate").textContent =
+        `${WEEKDAYS_AM[wd]}፣ ${mObj.am} ${selectedEth.day} (${GEEZ_NUMERALS[selectedEth.day]}) ቀን ${selectedEth.year} ዓ.ም`;
+
+      document.getElementById("selGregDate").textContent =
+        `${WEEKDAYS_EN[wd]}, ${GREG_MONTHS[gDate.month - 1]} ${gDate.day}, ${gDate.year}`;
+
+      const yearHolidays = getHolidaysForEthYear(selectedEth.year);
+      const holiday = yearHolidays.find(h => h.month === selectedEth.month && h.day === selectedEth.day);
+      const noteEl = document.getElementById("selHolidayNote");
+
+      if (holiday) {
+        noteEl.textContent = `Holiday: ${holiday.name}`;
+        noteEl.style.display = "block";
+      } else {
+        noteEl.style.display = "none";
+      }
+    }
+
+    function renderHolidaySidebar(holidays) {
+      document.getElementById("holidayYearLabel").textContent = viewYear;
+      const list = document.getElementById("holidayList");
+      list.innerHTML = "";
+
+      holidays.forEach(h => {
+        const mObj = ETH_MONTHS[h.month - 1];
+        const gDate = ethiopianToGregorian(viewYear, h.month, h.day);
+        const li = document.createElement("li");
+        li.className = "holiday-item";
+        li.innerHTML = `
+          <div>
+            <strong>${h.name}</strong>
+            <span>${GREG_MONTHS[gDate.month - 1].slice(0, 3)} ${gDate.day}, ${gDate.year}</span>
+          </div>
+          <span class="holiday-date-badge">${mObj.am} ${h.day}</span>
+        `;
+        li.addEventListener("click", () => {
+          viewMonth = h.month;
+          selectedEth = { year: viewYear, month: h.month, day: h.day };
+          renderCalendar();
+          renderSelectedDetails();
+        });
+        list.appendChild(li);
+      });
+    }
+
+    // ==========================================
+    // 5. EVENT LISTENERS
+    // ==========================================
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      if (viewMonth === 1) {
+        viewMonth = 13;
+        viewYear--;
+      } else {
+        viewMonth--;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      if (viewMonth === 13) {
+        viewMonth = 1;
+        viewYear++;
+      } else {
+        viewMonth++;
+      }
+      renderCalendar();
+    });
+
+    monthSelect.addEventListener("change", (e) => {
+      viewMonth = parseInt(e.target.value, 10);
+      renderCalendar();
+    });
+
+    yearSelect.addEventListener("change", (e) => {
+      viewYear = parseInt(e.target.value, 10);
+      renderCalendar();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      viewYear = todayEth.year;
+      viewMonth = todayEth.month;
+      selectedEth = { ...todayEth };
+      renderCalendar();
+      renderSelectedDetails();
+    });
+
+    // Converter Tabs
+    const tabGregToEth = document.getElementById("tabGregToEth");
+    const tabEthToGreg = document.getElementById("tabEthToGreg");
+    const formGregToEth = document.getElementById("formGregToEth");
+    const formEthToGreg = document.getElementById("formEthToGreg");
+
+    tabGregToEth.addEventListener("click", () => {
+      tabGregToEth.classList.add("active");
+      tabEthToGreg.classList.remove("active");
+      formGregToEth.style.display = "block";
+      formEthToGreg.style.display = "none";
+    });
+
+    tabEthToGreg.addEventListener("click", () => {
+      tabEthToGreg.classList.add("active");
+      tabGregToEth.classList.remove("active");
+      formEthToGreg.style.display = "block";
+      formGregToEth.style.display = "none";
+    });
+
+    convEthMonth.addEventListener("change", updateConverterDays);
+    convEthYear.addEventListener("input", updateConverterDays);
+
+    // Convert Greg -> Eth
+    document.getElementById("convertGregBtn").addEventListener("click", () => {
+      if (!gregInput.value) return;
+      const [y, m, d] = gregInput.value.split("-").map(Number);
+      const eth = gregorianToEthiopian(y, m, d);
+      const mObj = ETH_MONTHS[eth.month - 1];
+
+      document.getElementById("converterResult").textContent =
+        `${mObj.am} (${mObj.en}) ${eth.day}, ${eth.year} ዓ.ም`;
+
+      viewYear = eth.year;
+      viewMonth = eth.month;
+      selectedEth = { ...eth };
+      renderCalendar();
+      renderSelectedDetails();
+    });
+
+    // Convert Eth -> Greg
+    document.getElementById("convertEthBtn").addEventListener("click", () => {
+      const eYear = parseInt(convEthYear.value, 10);
+      const eMonth = parseInt(convEthMonth.value, 10);
+      const eDay = parseInt(convEthDay.value, 10);
+      if (!eYear || !eMonth || !eDay) return;
+
+      const greg = ethiopianToGregorian(eYear, eMonth, eDay);
+      const jdn = ethiopianToJDN(eYear, eMonth, eDay);
+      const wd = WEEKDAYS_EN[getWeekdayFromJDN(jdn)];
+
+      document.getElementById("converterResult").textContent =
+        `${wd}, ${GREG_MONTHS[greg.month - 1]} ${greg.day}, ${greg.year}`;
+
+      viewYear = eYear;
+      viewMonth = eMonth;
+      selectedEth = { year: eYear, month: eMonth, day: eDay };
+      renderCalendar();
+      renderSelectedDetails();
+    });
+
+    // Start App
+    initSelectors();
+    renderCalendar();
+    renderSelectedDetails();
+  </script>
+</body>
+</html>
